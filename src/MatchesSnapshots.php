@@ -23,6 +23,8 @@ trait MatchesSnapshots
 
     protected int $snapshotIncrementor = 0;
 
+    protected ?string $snapshotName = null;
+
     protected array $snapshotChanges = [];
 
     #[Before]
@@ -51,21 +53,21 @@ trait MatchesSnapshots
         $this->markTestIncomplete($formattedMessages);
     }
 
-    public function assertMatchesSnapshot($actual, ?Driver $driver = null): void
+    public function assertMatchesSnapshot($actual, ?Driver $driver = null, ?string $name = null): void
     {
         if (! is_null($driver)) {
-            $this->doSnapshotAssertion($actual, $driver);
+            $this->doSnapshotAssertion($actual, $driver, $name);
 
             return;
         }
 
         if (is_string($actual) || is_int($actual) || is_float($actual)) {
-            $this->doSnapshotAssertion($actual, new TextDriver);
+            $this->doSnapshotAssertion($actual, new TextDriver, $name);
 
             return;
         }
 
-        $this->doSnapshotAssertion($actual, new ObjectDriver);
+        $this->doSnapshotAssertion($actual, new ObjectDriver, $name);
     }
 
     public function assertMatchesFileHashSnapshot(string $filePath): void
@@ -84,34 +86,34 @@ trait MatchesSnapshots
         $this->doFileSnapshotAssertion($file);
     }
 
-    public function assertMatchesHtmlSnapshot(string $actual): void
+    public function assertMatchesHtmlSnapshot(string $actual, ?string $name = null): void
     {
-        $this->assertMatchesSnapshot($actual, new HtmlDriver);
+        $this->assertMatchesSnapshot($actual, new HtmlDriver, $name);
     }
 
-    public function assertMatchesJsonSnapshot($actual): void
+    public function assertMatchesJsonSnapshot($actual, ?string $name = null): void
     {
-        $this->assertMatchesSnapshot($actual, new JsonDriver);
+        $this->assertMatchesSnapshot($actual, new JsonDriver, $name);
     }
 
-    public function assertMatchesObjectSnapshot($actual): void
+    public function assertMatchesObjectSnapshot($actual, ?string $name = null): void
     {
-        $this->assertMatchesSnapshot($actual, new ObjectDriver);
+        $this->assertMatchesSnapshot($actual, new ObjectDriver, $name);
     }
 
-    public function assertMatchesTextSnapshot($actual): void
+    public function assertMatchesTextSnapshot($actual, ?string $name = null): void
     {
-        $this->assertMatchesSnapshot($actual, new TextDriver);
+        $this->assertMatchesSnapshot($actual, new TextDriver, $name);
     }
 
-    public function assertMatchesXmlSnapshot($actual): void
+    public function assertMatchesXmlSnapshot($actual, ?string $name = null): void
     {
-        $this->assertMatchesSnapshot($actual, new XmlDriver);
+        $this->assertMatchesSnapshot($actual, new XmlDriver, $name);
     }
 
-    public function assertMatchesYamlSnapshot($actual): void
+    public function assertMatchesYamlSnapshot($actual, ?string $name = null): void
     {
-        $this->assertMatchesSnapshot($actual, new YamlDriver);
+        $this->assertMatchesSnapshot($actual, new YamlDriver, $name);
     }
 
     public function assertMatchesImageSnapshot(
@@ -166,9 +168,10 @@ trait MatchesSnapshots
             && getenv('CREATE_SNAPSHOTS') !== 'false';
     }
 
-    protected function doSnapshotAssertion(mixed $actual, Driver $driver)
+    protected function doSnapshotAssertion(mixed $actual, Driver $driver, ?string $name = null): void
     {
         $this->snapshotIncrementor++;
+        $this->snapshotName = $name;
 
         $snapshot = Snapshot::forTestCase(
             $this->getSnapshotId(),

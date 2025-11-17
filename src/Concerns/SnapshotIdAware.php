@@ -14,6 +14,6 @@ trait SnapshotIdAware
     {
         return (new ReflectionClass($this))->getShortName().'__'.
             $this->nameWithDataSet().'__'.
-            $this->snapshotIncrementor;
+            $this->snapshotName ?? $this->snapshotIncrementor;
     }
 }

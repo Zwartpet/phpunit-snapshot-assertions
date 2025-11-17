@@ -584,4 +584,19 @@ class MatchesSnapshotTest extends TestCase
 
         $mockTrait->assertMatchesFileSnapshot(__DIR__.'/stubs/test_files/friendly_man.jpg');
     }
+
+    #[Test]
+    public function it_can_create_a_snapshot_with_a_name()
+    {
+        $mockTrait = $this->getMatchesSnapshotMock();
+
+        $this->expectIncompleteMatchesSnapshotTest($mockTrait, function ($mockTrait) {
+            $mockTrait->assertMatchesSnapshot('Foo', 'custom_name');
+        });
+
+        $this->assertSnapshotMatchesExample(
+            'MatchesSnapshotTest__it_can_create_a_snapshot_from_a_string__custom_name.txt',
+            'string_snapshot.txt'
+        );
+    }
 }
